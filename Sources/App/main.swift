@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, VolumeLimiterDaemonDel
     private var jackItem: NSMenuItem!
     private var speakersItem: NSMenuItem!
     private var loginItem: NSMenuItem!
+    private var maxVolumeDebounceWorkItem: DispatchWorkItem?
 
     private let configPath = (ProcessInfo.processInfo.environment["VN_CONFIG_PATH"]) ?? Config.defaultPath
 
@@ -111,10 +112,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, VolumeLimiterDaemonDel
     }
 
     private func makeSliderItem() -> NSMenuItem {
-        let container = NSView(frame: NSRect(x: 0, y: 0, width: 220, height: 48))
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: 220, height: 52))
 
         sliderLabel = NSTextField(labelWithString: "Max Volume: \(daemon.config.maxVolume)")
-        sliderLabel.frame = NSRect(x: 18, y: 28, width: 184, height: 16)
+        sliderLabel.frame = NSRect(x: 18, y: 32, width: 184, height: 16)
         sliderLabel.font = NSFont.menuFont(ofSize: 12)
         container.addSubview(sliderLabel)
 
@@ -125,7 +126,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, VolumeLimiterDaemonDel
         slider.numberOfTickMarks = 11
         slider.allowsTickMarkValuesOnly = true
         slider.tickMarkPosition = .below
-        slider.frame = NSRect(x: 18, y: 6, width: 184, height: 24)
+        slider.frame = NSRect(x: 18, y: 4, width: 184, height: 24)
         container.addSubview(slider)
 
         let item = NSMenuItem()
@@ -169,7 +170,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, VolumeLimiterDaemonDel
     @objc private func sliderChanged(_ sender: NSSlider) {
         let value = Int(sender.doubleValue.rounded())
         sliderLabel.stringValue = "Max Volume: \(value)"
-        daemon.setMaxVolume(value)
+
+        // Debounce the actual enforcement (disk write + osascript calls).
+        // Each tick during a drag was queuing its own slow async pass; those
+        // resolved late and out of order, each one yanking the slider back
+        // to a stale value. Only commit once the drag settles for 1s.
+        maxVolumeDebounceWorkItem?.cancel()
+        let workItem = DispatchWorkItem { [weak self] in
+            self?.daemon.setMaxVolume(value)
+        }
+        maxVolumeDebounceWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: workItem)
     }
 
     @objc private func toggleEnabled() {

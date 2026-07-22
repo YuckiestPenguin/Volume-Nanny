@@ -16,9 +16,10 @@ laptop kids use — set the cap once, forget it. Ships as a menu bar app
 - **No hardcoded device name.** Matches by case-insensitive substring, so it
   works across Mac models that name the jack differently.
 - **No external dependency.** Talks to CoreAudio directly.
-- Menu bar app: live slider (0-100) for the cap, checkboxes for which
-  outputs it applies to (headphone jack / MacBook speakers), a pause
-  toggle, and a login-item toggle.
+- Menu bar app: a stepped slider (0-100 in increments of 10) for the cap —
+  it applies ~1s after you stop dragging, not on every tick, so it stays
+  smooth — checkboxes for which outputs it applies to (headphone jack /
+  MacBook speakers), a pause toggle, and a login-item toggle.
 - Config file, logging to `~/Library/Logs/volume-nanny.log`.
 
 ## Install (menu bar app)
