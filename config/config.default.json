@@ -1,0 +1,7 @@
+{
+  "maxVolume": 75,
+  "limitHeadphoneJack": true,
+  "limitBuiltInSpeakers": false,
+  "logPath": "~/Library/Logs/volume-nanny.log",
+  "checkIntervalFallbackSeconds": 5
+}
