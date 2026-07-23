@@ -22,7 +22,18 @@ laptop kids use — set the cap once, forget it. Ships as a menu bar app
   MacBook speakers), a pause toggle, and a login-item toggle.
 - Config file, logging to `~/Library/Logs/volume-nanny.log`.
 
-## Install (menu bar app)
+## Install (Homebrew)
+
+```bash
+brew tap yuckiestpenguin/volume-nanny
+brew install --cask volume-nanny
+```
+
+See [homebrew-volume-nanny](https://github.com/YuckiestPenguin/homebrew-volume-nanny)
+for details (including a `brew trust` step required on newer Homebrew
+versions for third-party taps).
+
+## Install (menu bar app, from source)
 
 Requires Xcode Command Line Tools (`xcode-select --install`) to compile.
 
