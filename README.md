@@ -84,7 +84,7 @@ startup.
 
 ```json
 {
-  "maxVolume": 75,
+  "maxVolume": 80,
   "limitHeadphoneJack": true,
   "limitBuiltInSpeakers": false,
   "logPath": "~/Library/Logs/volume-nanny.log",

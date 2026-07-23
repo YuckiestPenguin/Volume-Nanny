@@ -29,7 +29,7 @@ struct Config: Codable {
     }
 
     static let `default` = Config(
-        maxVolume: 50,
+        maxVolume: 80,
         limitHeadphoneJack: true,
         limitBuiltInSpeakers: false,
         logPath: "~/Library/Logs/volume-nanny.log",
